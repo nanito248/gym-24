@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050507" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEONFIT v2.0" />
+  <title>NEONFIT v2.0 — BEAST CLUB EDITION</title>
+
+  <!-- Inline SVG Neon Pink Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050507'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ff007f' stroke-width='2.5'/%3E%3Cpath d='M36 10L16 35h13l-3 19 22-27H35l1-17z' fill='%23ff007f'/%3E%3C/svg%3E" />
+
+  <!-- Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            oled: '#050507',
+            card: '#0d0d12',
+            cardHover: '#14141d',
+            borderSubtle: '#1f1f2b',
+            neonPink: '#ff007f',
+            neonPinkLight: '#ff2a9d',
+            cyberCyan: '#00f0ff',
+            violetSport: '#8b5cf6',
+            emeraldOk: '#10b981',
+            amberSport: '#f59e0b',
+          },
+          boxShadow: {
+            neon: '0 0 20px rgba(255, 0, 127, 0.35)',
+            neonSm: '0 0 12px rgba(255, 0, 127, 0.25)',
+            cyanSm: '0 0 12px rgba(0, 240, 255, 0.22)',
+            emeraldSm: '0 0 12px rgba(16, 185, 129, 0.32)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #050507;
+      color: #f4f4f8;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .glass-nav {
+      background: rgba(5, 5, 7, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .tab-pane {
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes todayPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 0, 127, 0.65); }
+      50% { box-shadow: 0 0 0 5px rgba(255, 0, 127, 0); }
+    }
+    .today-pulse {
+      animation: todayPulse 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-oled text-zinc-100 min-h-screen flex justify-center selection:bg-neonPink selection:text-white">
+
+  <!-- Main Mobile-First App Shell -->
+  <div id="app-shell" class="w-full max-w-[540px] min-h-screen bg-oled relative flex flex-col sm:border-x sm:border-borderSubtle/80 sm:shadow-[0_0_60px_rgba(255,0,127,0.08)]">
+
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-30 glass-nav border-b border-borderSubtle px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-neonPink/15 border border-neonPink/50 text-neonPink font-black text-xs shadow-neonSm">⚡</span>
+            <h1 class="text-base font-black tracking-tight text-white">
+              NEON<span class="text-neonPink">FIT</span> <span class="text-[11px] font-bold text-zinc-400">v2.0</span>
+            </h1>
+          </div>
+          <p class="text-[10px] font-semibold tracking-widest text-zinc-500 uppercase mt-0.5">
+            BEAST CLUB • ALMAGRO
+          </p>
+        </div>
+
+        <button onclick="switchTab('days90')" class="px-3 py-1.5 rounded-xl bg-card border border-neonPink/40 text-right active:scale-95 transition">
+          <div id="header-day-text" class="text-[11px] font-extrabold text-white leading-tight">DÍA 8/90</div>
+          <div id="header-phase-text" class="text-[9px] font-bold text-neonPink uppercase tracking-wider leading-tight">FASE 1</div>
+        </button>
+      </div>
+
+      <!-- Sport Day Toggle Bar (Shown on Hoy tab) -->
+      <div id="sport-mode-bar" class="mt-2.5 flex items-center justify-between bg-card border border-borderSubtle rounded-2xl px-3.5 py-2.5">
+        <div class="flex items-center gap-2.5">
+          <span class="text-base">⚽</span>
+          <div>
+            <div class="text-xs font-bold text-zinc-200 leading-tight">Modo Día de Deporte</div>
+            <div class="text-[10px] text-zinc-500 leading-tight">Recorta accesorios (-1 serie) y oculta finisher</div>
+          </div>
+        </div>
+        <button id="sport-toggle-btn" onclick="toggleSportMode()" role="switch" aria-checked="false" class="relative w-12 h-7 rounded-full bg-zinc-800 border border-borderSubtle transition-colors duration-200 focus:outline-none shrink-0">
+          <span id="sport-toggle-knob" class="absolute top-0.5 left-0.5 w-[22px] h-[22px] rounded-full bg-zinc-400 transition-transform duration-200"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main id="main-content" class="flex-1 px-4 pt-4 pb-40 overflow-x-hidden">
+      <!-- Dynamic Tab Content -->
+    </main>
+
+    <!-- Floating Rest Timer Bar -->
+    <div id="rest-timer-bar" class="hidden fixed bottom-[76px] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[516px] z-40">
+      <div class="bg-[#0f0f17]/95 backdrop-blur-xl border border-neonPink/60 rounded-2xl p-3 shadow-neon space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="relative w-11 h-11 flex items-center justify-center shrink-0">
+              <svg class="w-11 h-11 -rotate-90" viewBox="0 0 44 44">
+                <circle cx="22" cy="22" r="19" fill="none" stroke="#1f1f2b" stroke-width="3.5"></circle>
+                <circle id="timer-progress-ring" cx="22" cy="22" r="19" fill="none" stroke="#ff007f" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
+              </svg>
+              <span id="timer-display" class="absolute text-xs font-black text-white tabular-nums">01:30</span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-neonPink">Descanso Activo</div>
+              <div id="timer-ex-label" class="text-xs font-semibold text-zinc-300 truncate max-w-[180px]">Recuperando...</div>
+            </div>
+          </div>
+
+          <button onclick="stopTimer()" class="h-9 px-3.5 rounded-xl bg-neonPink text-white text-xs font-extrabold active:scale-95 transition">
+            Saltar
+          </button>
+        </div>
+
+        <!-- Timer Presets & +15s -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button onclick="setTimerPreset(60)" class="h-8 rounded-xl bg-oled border border-borderSubtle text-[11px] font-bold text-zinc-300 active:scale-95">60s</button>
+          <button onclick="setTimerPreset(90)" class="h-8 rounded-xl bg-oled border border-borderSubtle text-[11px] font-bold text-zinc-300 active:scale-95">90s</button>
+          <button onclick="setTimerPreset(120)" class="h-8 rounded-xl bg-oled border border-borderSubtle text-[11px] font-bold text-zinc-300 active:scale-95">120s</button>
+          <button onclick="adjustTimer(15)" class="h-8 rounded-xl bg-neonPink/15 border border-neonPink/50 text-[11px] font-extrabold text-neonPink active:scale-95">+15s</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed Bottom Navigation Bar (4 Tabs) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[540px] z-40 glass-nav border-t border-borderSubtle px-2 pb-[env(safe-area-inset-bottom,8px)] pt-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="switchTab('today')" data-tab="today" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition min-h-[54px]">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 7v6m14-6v6M7 10h10M7 6v8m10-8v8"/></svg>
+          <span class="text-[10px] font-bold">Hoy</span>
+        </button>
+        <button onclick="switchTab('days90')" data-tab="days90" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition min-h-[54px]">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="text-[10px] font-bold">90 Días</span>
+        </button>
+        <button onclick="switchTab('progress')" data-tab="progress" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition min-h-[54px]">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span class="text-[10px] font-bold">Progreso</span>
+        </button>
+        <button onclick="switchTab('config')" data-tab="config" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition min-h-[54px]">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[10px] font-bold">Config</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- GUÍA TÉCNICA BOTTOM-SHEET / MODAL (SIN VIDEOS) -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-[520px] bg-card border-t sm:border border-borderSubtle rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-borderSubtle">
+          <div class="pr-2">
+            <span id="gm-badge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neonPink/15 text-neonPink mb-1">Beast Club</span>
+            <h3 id="gm-title" class="text-sm font-extrabold text-white leading-snug">Ejercicio</h3>
+          </div>
+          <button onclick="closeGuideModal()" class="w-10 h-10 rounded-xl bg-oled border border-borderSubtle text-zinc-300 flex items-center justify-center text-lg font-bold active:scale-95">✕</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-3.5">
+          <!-- Setup en Beast Club -->
+          <div class="bg-oled border border-borderSubtle rounded-2xl p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-neonPink mb-1 flex items-center gap-1.5">
+              <span>⚙️</span> Setup en Beast Club / Máquina
+            </div>
+            <p id="gm-setup" class="text-xs text-zinc-200 leading-relaxed"></p>
+          </div>
+
+          <!-- 3 Claves Biomecánicas -->
+          <div class="bg-oled border border-borderSubtle rounded-2xl p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyberCyan mb-2 flex items-center gap-1.5">
+              <span>🎯</span> 3 Claves Biomecánicas
+            </div>
+            <ul id="gm-cues" class="space-y-2 text-xs text-zinc-300 leading-relaxed"></ul>
+          </div>
+
+          <!-- Error Común a Evitar -->
+          <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-400 mb-1 flex items-center gap-1.5">
+              <span>⚠️</span> Error Común a Evitar
+            </div>
+            <p id="gm-mistake" class="text-xs text-red-200/90 leading-relaxed"></p>
+          </div>
+
+          <!-- Notas Personales del Usuario -->
+          <div class="bg-oled border border-borderSubtle rounded-2xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="gm-notes" class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">
+                📝 Tus Notas (Ej: asiento en 4, agarre medio)
+              </label>
+              <span id="gm-notes-saved" class="text-[10px] font-bold text-emeraldOk hidden">✓ Guardado</span>
+            </div>
+            <textarea id="gm-notes" rows="2" oninput="saveExerciseNote(this.value)" placeholder="Anotá altura de asiento, pines, sensaciones..."
+              class="w-full rounded-xl bg-card border border-borderSubtle p-2.5 text-xs text-white placeholder-zinc-600 focus:border-neonPink focus:outline-none resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKOUT SUMMARY MODAL -->
+    <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-[420px] bg-card border border-neonPink/50 rounded-3xl p-5 shadow-neon space-y-4">
+        <div class="text-center">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-neonPink/15 border border-neonPink text-2xl mb-2 shadow-neonSm">🔥</div>
+          <h3 class="text-xl font-black text-white">¡SESIÓN COMPLETADA!</h3>
+          <p id="sum-subtitle" class="text-xs text-zinc-400 mt-0.5">Día registrado en tu plan de 90 días</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-oled border border-borderSubtle rounded-2xl p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-zinc-500">Volumen</div>
+            <div id="sum-volume" class="text-sm font-black text-white mt-0.5">0 kg</div>
+          </div>
+          <div class="bg-oled border border-borderSubtle rounded-2xl p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-zinc-500">Series</div>
+            <div id="sum-sets" class="text-sm font-black text-cyberCyan mt-0.5">0</div>
+          </div>
+          <div class="bg-oled border border-borderSubtle rounded-2xl p-3 text-center">
+            <div class="text-[10px] font-bold uppercase text-zinc-500">Duración</div>
+            <div id="sum-duration" class="text-sm font-black text-neonPink mt-0.5">0 min</div>
+          </div>
+        </div>
+
+        <div id="sum-pr-list" class="hidden bg-emeraldOk/10 border border-emeraldOk/30 rounded-2xl p-3 space-y-1">
+          <div class="text-[11px] font-extrabold text-emeraldOk uppercase tracking-wider">🏆 Nuevos PRs (1RM Est.)</div>
+          <div id="sum-pr-items" class="text-xs text-zinc-200 space-y-1"></div>
+        </div>
+
+        <button onclick="closeSummaryModal()" class="w-full py-3.5 rounded-2xl bg-neonPink text-white font-black text-sm tracking-wide shadow-neon active:scale-[0.98] transition">
+          CONTINUAR
+        </button>
+      </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-[380px] bg-card border border-borderSubtle rounded-3xl p-5 space-y-4">
+        <h3 id="cm-title" class="text-base font-extrabold text-white">Confirmar acción</h3>
+        <p id="cm-message" class="text-xs text-zinc-400 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeConfirmModal()" class="py-3 rounded-xl bg-oled border border-borderSubtle text-xs font-bold text-zinc-300 active:scale-95">Cancelar</button>
+          <button id="cm-confirm-btn" class="py-3 rounded-xl bg-neonPink text-white text-xs font-extrabold active:scale-95">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#14141d] border border-neonPink/60 text-xs font-bold text-white shadow-neon whitespace-nowrap"></div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 5-DAY BEAST CLUB ROUTINE (35 EXERCISES, ZERO VIDEOS)
+    // =========================================================================
+    const ROUTINE_DAYS = [
+      {
+        id: 'd1',
+        short: 'D1 · Torso A',
+        title: 'DÍA 1 — TORSO A',
+        subtitle: 'Fuerza, Pecho Superior y Espalda Ancha',
+        exercises: [
+          {
+            id: 'd1_e1',
+            name: 'Flexiones Explosivas',
+            badge: 'Potencia Atlética',
+            badgeType: 'cyan',
+            targetSets: 3,
+            targetReps: '5',
+            repMax: 5,
+            targetRir: 'Explosivo',
+            rest: 90,
+            highFatigueAccessory: false,
+            alt: { name: 'Lanzamiento Medicine Ball al Pecho', badge: 'Potencia Atlética' },
+            setup: 'Zona libre o colchoneta firme en Beast Club. Manos al ancho de hombros y cuerpo alineado en plancha.',
+            cues: [
+              'Bajá controlado con el core bloqueado en una sola línea.',
+              'Empujá el suelo a máxima velocidad buscando despegar las manos.',
+              'Aterrizá con codos blandos absorbiendo el impacto sin colapsar.'
+            ],
+            mistake: 'Dejar caer la cadera o hacerlas lentas; acá buscamos velocidad de salida, no fatiga.'
+          },
+          {
+            id: 'd1_e2',
+            name: 'Press Inclinado Convergente Gorilla War',
+            badge: 'Gorilla War',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '6-8',
+            repMax: 8,
+            targetRir: '1-2',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Press Inclinado con Mancuernas (30°)', badge: 'Peso Libre' },
+            setup: 'Ajustá el asiento de la Gorilla War para que las manijas queden a la altura del pecho medio-alto.',
+            cues: [
+              'Retraé escápulas, apoyá cabeza, espalda y glúteos firmes contra el respaldo.',
+              'Controlá la bajada en 2 segundos hasta sentir estiramiento en pecho superior.',
+              'Empujá siguiendo la convergencia natural de los brazos de la máquina.'
+            ],
+            mistake: 'Adelantar los hombros al final del empuje o rebotar los discos abajo.'
+          },
+          {
+            id: 'd1_e3',
+            name: 'Dominadas Lastradas',
+            badge: 'Jaula / Libre',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '6-8',
+            repMax: 8,
+            targetRir: '1-2',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Jalón al Pecho Iso-Lateral Gorilla', badge: 'Gorilla War' },
+            setup: 'Barra fija en jaula con cinturón de lastre o mancuerna entre piernas. Agarre prono levemente más ancho que hombros.',
+            cues: [
+              'Iniciá cada repetición deprimiendo los hombros lejos de las orejas.',
+              'Llevá el pecho hacia la barra dirigiendo los codos hacia abajo y atrás.',
+              'Bajá hasta estirar completamente el dorsal sin balanceo.'
+            ],
+            mistake: 'Hacer medias repeticiones o patear con las piernas para pasar el mentón.'
+          },
+          {
+            id: 'd1_e4',
+            name: 'Press Plano Iso-Lateral Gorilla',
+            badge: 'Gorilla War',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '1',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Press de Banca con Barra Olímpica', badge: 'Barra Olímpica' },
+            setup: 'Asiento regulado para que los agarres salgan a la línea media del esternón. Pies bien plantados en el suelo.',
+            cues: [
+              'Mantené los codos a ~45° respecto al torso, nunca abiertos a 90°.',
+              'Empujá de forma pareja con ambos brazos corrigiendo asimetrías.',
+              'Controlá toda la excéntrica manteniendo tensión continua en el pectoral.'
+            ],
+            mistake: 'Despegar los glúteos o los hombros del respaldo para levantar más peso.'
+          },
+          {
+            id: 'd1_e5',
+            name: 'Remo Pecho Apoyado / T-Bar',
+            badge: 'Gorilla Warfare',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Remo en Máquina Selectorizada Gorilla', badge: 'Selectorizada Gorilla' },
+            setup: 'Apoyá el esternón firme sobre la almohadilla de la T-Bar o remo con apoyo para eliminar fatiga lumbar.',
+            cues: [
+              'Dejá que las escápulas se estiren adelante al bajar el peso.',
+              'Traccioná llevando los codos atrás y juntando escápulas con pausa breve.',
+              'Mantené el pecho pegado al apoyo durante toda la serie.'
+            ],
+            mistake: 'Despegar el pecho del soporte para tirar con inercia de espalda baja.'
+          },
+          {
+            id: 'd1_e6',
+            name: 'Vuelos Laterales Máquina / Polea',
+            badge: 'Selectorizada Gorilla',
+            badgeType: 'pink',
+            targetSets: 4,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Vuelos Laterales con Mancuernas', badge: 'Peso Libre' },
+            setup: 'En máquina alineá el hombro con el eje; en polea colocá el cable a la altura de la muñeca/cadera.',
+            cues: [
+              'Elevá en el plano escapular (30° hacia adelante), pensando en alejar los codos.',
+              'Frená justo a la altura del hombro sin encoger los trapecios.',
+              'Bajá lento en 2 segundos manteniendo tensión en el deltoide lateral.'
+            ],
+            mistake: 'Balancear el torso o subir las manos más alto que los codos.'
+          },
+          {
+            id: 'd1_e7',
+            name: 'Superserie: Curl Inclinado + Extensión Tríceps Sobre Cabeza',
+            badge: 'Superserie Brazos',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '10-12',
+            repMax: 12,
+            targetRir: '0-1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Superserie: Curl Polea Baja + Tríceps Soga', badge: 'Polea Doble' },
+            setup: 'Banco a 45° para el curl inclinado con mancuernas y polea con soga para extensión sobre cabeza.',
+            cues: [
+              'En el curl, dejá los codos fijos detrás del torso para estirar la cabeza larga del bíceps.',
+              'En tríceps sobre cabeza, mantené codos apuntando arriba/adelante sin abrirlos.',
+              'Hacé ambos ejercicios seguidos y recién ahí dispará el descanso.'
+            ],
+            mistake: 'Adelantar los codos en el curl o arquear la espalda baja en la extensión.'
+          }
+        ]
+      },
+      {
+        id: 'd2',
+        short: 'D2 · Pierna A',
+        title: 'DÍA 2 — PIERNA A',
+        subtitle: 'Potencia de Salto, Cuádriceps y Estabilidad',
+        isLegDay: true,
+        exercises: [
+          {
+            id: 'd2_e1',
+            name: 'Box Jumps (Saltos al Cajón)',
+            badge: 'Potencia Atlética',
+            badgeType: 'cyan',
+            targetSets: 3,
+            targetReps: '4-5',
+            repMax: 5,
+            targetRir: 'Explosivo',
+            rest: 90,
+            highFatigueAccessory: false,
+            alt: { name: 'Saltos Verticales CMJ', badge: 'Potencia Atlética' },
+            setup: 'Cajón pliométrico a altura media-alta (que puedas aterrizar en media sentadilla segura).',
+            cues: [
+              'Cargá cadera y brazos atrás y exploté arriba extendiendo tobillos, rodillas y cadera.',
+              'Aterrizá suave y silencioso sobre el cajón con rodillas alineadas.',
+              'Bajá caminando paso a paso y reseteá cada repetición.'
+            ],
+            mistake: 'Saltar hacia atrás al bajar del cajón (riesgo de tendón de Aquiles) o hacerlo sin pausa entre reps.'
+          },
+          {
+            id: 'd2_e2',
+            name: 'Hack Pendular / Belt Squat Gorilla Warfare',
+            badge: 'Gorilla Warfare',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '6-8',
+            repMax: 8,
+            targetRir: '1-2',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Sentadilla Libre en Power Rack', badge: 'Power Rack' },
+            setup: 'Pies en la zona media-baja de la plataforma, espalda y cadera bien apoyadas en la Hack Pendular.',
+            cues: [
+              'Apoyá toda la planta del pie y dejá que las rodillas viajen hacia adelante.',
+              'Bajá profundo controlando en 3 segundos sin despegar la lumbar.',
+              'Empujá explosivo aprovechando la biomecánica Gorilla sin cargar la columna.'
+            ],
+            mistake: 'Levantar los talones o despegar el glúteo del respaldo en el fondo.'
+          },
+          {
+            id: 'd2_e3',
+            name: 'Peso Muerto Rumano con Barra',
+            badge: 'Barra Olímpica',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '2',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Peso Muerto Rumano con Mancuernas', badge: 'Peso Libre' },
+            setup: 'Barra olímpica en rack a altura de muslos. Pies al ancho de cadera, rodillas apenas desbloqueadas.',
+            cues: [
+              'Empujá la cadera hacia atrás como si cerraras una puerta con los glúteos.',
+              'Mantené la barra pegada a los muslos y tibias activando dorsales.',
+              'Frená apenas la cadera deje de retroceder y subí apretando glúteos.'
+            ],
+            mistake: 'Redondear la zona lumbar por querer bajar la barra hasta el suelo.'
+          },
+          {
+            id: 'd2_e4',
+            name: 'Sentadilla Búlgara con Mancuernas',
+            badge: 'Unilateral Atlético',
+            badgeType: 'cyan',
+            targetSets: 3,
+            targetReps: '8-10 c/u',
+            repMax: 10,
+            targetRir: '1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Estocadas en Multipower', badge: 'Multipower' },
+            setup: 'Banco o rodillo búlgaro detrás. Empeine trasero relajado y pie delantero a ~2 pasos de distancia.',
+            cues: [
+              'Incliná levemente el torso hacia adelante manteniendo la espalda neutra.',
+              'Bajá controlado buscando profundidad con la rodilla delantera estable.',
+              'Empujá fuerte con toda la planta del pie delantero sin colapsar la rodilla adentro.'
+            ],
+            mistake: 'Poner demasiado peso en la pierna trasera o perder el equilibrio por pararse en línea recta.'
+          },
+          {
+            id: 'd2_e5',
+            name: 'Sillón de Cuádriceps Selectorizado',
+            badge: 'Selectorizada Gorilla',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Extensión de Cuádriceps Unilateral', badge: 'Selectorizada Gorilla' },
+            setup: 'Alineá el eje de tu rodilla con el punto de giro de la máquina Gorilla y ajustá el rodillo sobre el tobillo.',
+            cues: [
+              'Agarrate firme de las asas laterales para clavar la cadera al asiento.',
+              'Extendé completo arriba haciendo una pausa de 1 segundo en contracción.',
+              'Bajá lento en 2-3 segundos sin dejar golpear las placas.'
+            ],
+            mistake: 'Dar patadas con impulso y despegar la cadera del asiento.'
+          },
+          {
+            id: 'd2_e6',
+            name: 'Elevación de Talones de Pie (Pausa 2s)',
+            badge: 'Gemelos',
+            badgeType: 'zinc',
+            targetSets: 4,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Gemelos en Prensa 45°', badge: 'Gorilla Warfare' },
+            setup: 'Máquina de gemelos de pie o Multipower con step. Apoyá solo el metatarso (bola del pie).',
+            cues: [
+              'Hacé una pausa estricta de 2 segundos abajo en máximo estiramiento.',
+              'Subí explosivo hasta la máxima contracción sin rebotar.',
+              'Mantené las rodillas casi extendidas para atacar el gastrocnemio.'
+            ],
+            mistake: 'Rebotar rápido aprovechando la elasticidad del tendón de Aquiles.'
+          },
+          {
+            id: 'd2_e7',
+            name: 'Pallof Press en Polea Doble',
+            badge: 'Core Anti-Rotación',
+            badgeType: 'cyan',
+            targetSets: 3,
+            targetReps: '12 c/lado',
+            repMax: 12,
+            targetRir: '1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Pallof Press de Rodillas', badge: 'Core Anti-Rotación' },
+            setup: 'Polea a la altura del esternón con manija simple. Parate de perfil dando 2 pasos laterales para generar tensión.',
+            cues: [
+              'Apretá glúteos y abdomen manteniendo las costillas abajo.',
+              'Extendé los brazos al frente resistiendo que el cable rote tu tronco.',
+              'Sostené 1 segundo extendido y volvé lento al pecho.'
+            ],
+            mistake: 'Dejar que los hombros se giren hacia la polea o usar demasiado peso.'
+          }
+        ]
+      },
+      {
+        id: 'd3',
+        short: 'D3 · Torso B',
+        title: 'DÍA 3 — TORSO B',
+        subtitle: 'Estética 3D: Hombros, Densidad y Brazos',
+        exercises: [
+          {
+            id: 'd3_e1',
+            name: 'Press Militar Máquina Convergente',
+            badge: 'Gorilla War',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '1-2',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Press de Hombros con Mancuernas', badge: 'Peso Libre' },
+            setup: 'Asiento regulado para que los agarres queden a la altura de las orejas/mentón al inicio.',
+            cues: [
+              'Mantené los codos ligeramente adelantados (plano escapular ~30°).',
+              'Empujá arriba sin hiperextender la espalda baja contra el respaldo.',
+              'Controlá la bajada hasta sentir tensión limpia en el deltoide anterior.'
+            ],
+            mistake: 'Arquear en exceso la lumbar convirtiendo el press militar en un press inclinado.'
+          },
+          {
+            id: 'd3_e2',
+            name: 'Remo Polea Baja Gironda / Iso-Lateral War',
+            badge: 'Gorilla War',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '1',
+            rest: 90,
+            highFatigueAccessory: false,
+            alt: { name: 'Remo con Mancuerna a 1 Brazo', badge: 'Peso Libre' },
+            setup: 'Agarre neutro medio/ancho en polea baja o máquina Remo Iso-Lateral Gorilla War.',
+            cues: [
+              'Mantené el torso erguido y firme sin columpiarte hacia atrás.',
+              'Traccioná llevando los codos hacia la cadera para densidad de espalda media y dorsal.',
+              'Estirá hacia adelante controladamente en cada repetición.'
+            ],
+            mistake: 'Tirar con los bíceps elevando los hombros hacia las orejas.'
+          },
+          {
+            id: 'd3_e3',
+            name: 'Peck Deck / Cruce de Poleas',
+            badge: 'Selectorizada Gorilla',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '10-12',
+            repMax: 12,
+            targetRir: '0-1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Aperturas Inclinadas con Mancuernas', badge: 'Peso Libre' },
+            setup: 'Asiento del Peck Deck a altura tal que los brazos queden paralelos al pecho medio. Hombros atrás y abajo.',
+            cues: [
+              'Pensá en juntar los bíceps/codos al centro, no solo chocar las manos.',
+              'Hacé una micro-pausa de 1 segundo cerrando fuerte el pectoral.',
+              'Controlá el estiramiento atrás sin que los hombros se roten adelante.'
+            ],
+            mistake: 'Doblar demasiado los codos convirtiendo el ejercicio en un press corto.'
+          },
+          {
+            id: 'd3_e4',
+            name: 'Pullover en Polea Alta con Soga',
+            badge: 'Polea',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Máquina Pullover Gorilla', badge: 'Gorilla' },
+            setup: 'Polea arriba de todo con soga. Da dos pasos atrás e incliná el torso ~45° con espalda recta.',
+            cues: [
+              'Mantené los brazos semiextendidos y rígidos durante todo el arco.',
+              'Bajá la soga hacia los muslos iniciando el movimiento desde las axilas/dorsales.',
+              'Estirá bien arriba al volver sin perder la posición de la espalda.'
+            ],
+            mistake: 'Flexionar y extender los codos convirtiéndolo en una extensión de tríceps.'
+          },
+          {
+            id: 'd3_e5',
+            name: 'Biserie: Vuelos Laterales + Peck Deck Inverso / Face Pull',
+            badge: 'Estética Hombro 3D',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Biserie: Vuelos en Polea + Pájaros Mancuerna', badge: 'Polea / Libre' },
+            setup: 'Mancuernas livianas/medias cerca del Peck Deck Inverso o polea alta con soga.',
+            cues: [
+              'En vuelos, empujá las mancuernas hacia las paredes laterales sin encoger trapecio.',
+              'En Peck Deck inverso, barré hacia afuera alejando manos del cuerpo.',
+              'Ejecutá ambos seguidos con técnica limpia y descansá al terminar la biserie.'
+            ],
+            mistake: 'Usar demasiado peso y terminar compensando con impulso lumbar.'
+          },
+          {
+            id: 'd3_e6',
+            name: 'Curl Predicador (Banco Scott Barra Z)',
+            badge: 'Estética Bíceps',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '0-1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Curl Predicador Máquina Gorilla', badge: 'Selectorizada Gorilla' },
+            setup: 'Encajá las axilas bien arriba sobre el borde del banco Scott. Agarre cómodo en la curva de la barra Z.',
+            cues: [
+              'Mantené los tríceps pegados a la almohadilla sin despegar los codos.',
+              'Bajá controlado casi hasta extensión completa sin rebotar abajo.',
+              'Subí hasta justo antes de perder tensión arriba y apretá el bíceps.'
+            ],
+            mistake: 'Levantarte del asiento para ayudar con el cuerpo al subir la barra.'
+          },
+          {
+            id: 'd3_e7',
+            name: 'Fondos en Paralelas Lastrados',
+            badge: 'Jaula / Paralelas',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '1',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Fondos en Máquina Gorilla', badge: 'Selectorizada Gorilla' },
+            setup: 'Paralelas firmes con cinturón de lastre si hacés más de 10 reps sobrado.',
+            cues: [
+              'Deprimí los hombros hacia abajo antes de iniciar cada bajada.',
+              'Bajá controlado hasta que el brazo supere los 90° sin hundir el cuello.',
+              'Empujá explosivo arriba bloqueando firme el tríceps.'
+            ],
+            mistake: 'Encoger los hombros hacia las orejas en el fondo (estrés innecesario en el hombro).'
+          }
+        ]
+      },
+      {
+        id: 'd4',
+        short: 'D4 · Pierna B',
+        title: 'DÍA 4 — PIERNA B',
+        subtitle: 'Cadena Posterior, Explosividad y Core',
+        isLegDay: true,
+        exercises: [
+          {
+            id: 'd4_e1',
+            name: 'Kettlebell Swings / Broad Jumps',
+            badge: 'Potencia Horizontal',
+            badgeType: 'cyan',
+            targetSets: 3,
+            targetReps: '6-8',
+            repMax: 8,
+            targetRir: 'Explosivo',
+            rest: 90,
+            highFatigueAccessory: false,
+            alt: { name: 'Broad Jumps (Saltos en Largo)', badge: 'Potencia Horizontal' },
+            setup: 'Kettlebell pesada en zona libre. Pies más anchos que hombros, espalda neutra.',
+            cues: [
+              'Es una bisagra de cadera explosiva, NO una sentadilla ni un vuelo de brazos.',
+              'Apretá glúteos y abdomen fuerte arriba; los brazos solo sostienen la pesa.',
+              'Esperá a que la pesa llegue cerca de la cadera antes de flexionar atrás.'
+            ],
+            mistake: 'Hiperextender la espalda baja arriba o levantar la pesa con los hombros.'
+          },
+          {
+            id: 'd4_e2',
+            name: 'Hip Thrust Máquina Gorilla',
+            badge: 'Gorilla Alpha/War',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '8-10',
+            repMax: 10,
+            targetRir: '1',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Hip Thrust con Barra Olímpica', badge: 'Barra Olímpica' },
+            setup: 'Ajustá el cinturón/almohadilla sobre la pelvis y colocá pies para que las tibias queden a 90° arriba.',
+            cues: [
+              'Mantené el mentón levemente al pecho y las costillas abajo (sin arquear lumbar).',
+              'Empujá desde los talones haciendo retroversión pélvica arriba.',
+              'Sostené 1 segundo de contracción máxima en glúteos en cada rep.'
+            ],
+            mistake: 'Mirar al techo hiperextendiendo la espalda baja al subir.'
+          },
+          {
+            id: 'd4_e3',
+            name: 'Camilla Femoral Sentado',
+            badge: 'Selectorizada Gorilla',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '10-12',
+            repMax: 12,
+            targetRir: '0-1',
+            rest: 90,
+            highFatigueAccessory: true,
+            alt: { name: 'Camilla Femoral Acostado', badge: 'Selectorizada Gorilla' },
+            setup: 'Trabá firme la almohadilla superior sobre tus muslos y alineá tu rodilla con el eje de la máquina.',
+            cues: [
+              'Flexioná con fuerza llevando los talones lo más atrás posible bajo el asiento.',
+              'Mantené la cadera pegada al respaldo durante toda la serie.',
+              'Volvé lento en 3 segundos estirando por completo los isquiotibiales.'
+            ],
+            mistake: 'Soltar el peso rápido en la vuelta perdiendo la fase excéntrica.'
+          },
+          {
+            id: 'd4_e4',
+            name: 'Prensa 45° / Vertical Gorilla',
+            badge: 'Gorilla Warfare',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '10-12',
+            repMax: 12,
+            targetRir: '1',
+            rest: 120,
+            highFatigueAccessory: false,
+            alt: { name: 'Prensa Horizontal Selectorizada', badge: 'Selectorizada Gorilla' },
+            setup: 'Pies al ancho de hombros en zona media-baja de la plataforma. Agarrate fuerte de las manijas laterales.',
+            cues: [
+              'Bajá todo lo que puedas SIN que el glúteo o lumbar se despeguen del respaldo.',
+              'Empujá explosivo sin bloquear violentamente las rodillas arriba.',
+              'Mantené las rodillas siguiendo la línea de las puntas de los pies.'
+            ],
+            mistake: 'Empujarte las rodillas con las manos o despegar la cadera en el fondo.'
+          },
+          {
+            id: 'd4_e5',
+            name: 'Máquina de Aductores',
+            badge: 'Selectorizada Gorilla',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Estocadas Laterales con Mancuerna', badge: 'Unilateral Atlético' },
+            setup: 'Ajustá el rango de apertura según tu movilidad para sentir estiramiento limpio y seguro.',
+            cues: [
+              'Cerrá con control sosteniendo 1 segundo de contracción adentro.',
+              'Volvé lento abriendo hasta el estiramiento máximo sin rebotar.',
+              'Clave para prevenir pubalgias y mejorar cambios de dirección.'
+            ],
+            mistake: 'Usar demasiado peso y cerrar a golpes con inercia.'
+          },
+          {
+            id: 'd4_e6',
+            name: 'Hanging Leg Raises en Jaula',
+            badge: 'Core Dinámico',
+            badgeType: 'cyan',
+            targetSets: 3,
+            targetReps: '10-15',
+            repMax: 15,
+            targetRir: '1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Knee Raises Colgado / Silla Romana', badge: 'Core Dinámico' },
+            setup: 'Colgate de la barra fija en jaula (podés usar straps si el agarre se fatiga antes que el abdomen).',
+            cues: [
+              'Activá dorsales para frenar cualquier balanceo del cuerpo.',
+              'Enroscá la pelvis hacia el pecho arriba (retroversión), no solo levantes piernas.',
+              'Controlá el descenso manteniendo tensión constante en el abdomen.'
+            ],
+            mistake: 'Balancearte hacia atrás y adelante usando impulso de flexores de cadera.'
+          },
+          {
+            id: 'd4_e7',
+            name: 'Finisher Atlético: Empuje de Trineo / Intervalos',
+            badge: 'Finisher Atlético',
+            badgeType: 'cyan',
+            targetSets: 6,
+            targetReps: '15s / 45s',
+            repMax: 6,
+            targetRir: 'A fondo',
+            rest: 45,
+            isFinisher: true,
+            highFatigueAccessory: false,
+            alt: { name: 'Intervalos Remo / Cinta (15s on / 45s off)', badge: 'Finisher Atlético' },
+            setup: 'Trineo en pista de césped con carga moderada-alta (o ergómetro/cinta para sprints cortos).',
+            cues: [
+              'Incliná el cuerpo en diagonal con core bloqueado y brazos firmes.',
+              'Dá pasos potentes y rápidos durante 15 segundos a máxima intención.',
+              'Recuperá 45 segundos caminando antes de la siguiente pasada.'
+            ],
+            mistake: 'Ponerle tanto peso que termines caminando lento en lugar de empujar explosivo.'
+          }
+        ]
+      },
+      {
+        id: 'd5',
+        short: 'D5 · Puntos Débiles',
+        title: 'DÍA 5 — PUNTOS DÉBILES & ESTÉTICA',
+        subtitle: 'Hombro 3D, Brazos, Trapecio y Core',
+        exercises: [
+          {
+            id: 'd5_e1',
+            name: 'Vuelos Laterales Polea Baja Unilateral',
+            badge: 'Hombro 3D',
+            badgeType: 'pink',
+            targetSets: 4,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Vuelos Laterales en Máquina Gorilla', badge: 'Selectorizada Gorilla' },
+            setup: 'Polea a la altura de la muñeca/cadera. Sostente del poste con la mano libre e incliná levemente el cuerpo.',
+            cues: [
+              'Elevá en el plano escapular (30° adelante) buscando tensión desde el inicio.',
+              'Llevá la mano lejos del cuerpo, no hacia arriba encogiendo el cuello.',
+              'En Fase 3 meté Drop Set en la última serie.'
+            ],
+            mistake: 'Tirar con el trapecio superior o girar el torso para ayudar.'
+          },
+          {
+            id: 'd5_e2',
+            name: 'Face Pull en Polea Alta con Soga',
+            badge: 'Deltoide Posterior',
+            badgeType: 'cyan',
+            targetSets: 4,
+            targetReps: '15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Peck Deck Inverso Gorilla', badge: 'Selectorizada Gorilla' },
+            setup: 'Polea a la altura del rostro con soga. Agarre neutro con pulgares apuntando hacia vos.',
+            cues: [
+              'Tirá separando la soga hacia tus orejas manteniendo codos altos.',
+              'Rotá externamente al final llevando los pulgares hacia atrás.',
+              'Sostené 1 segundo de contracción en deltoide posterior y romboides.'
+            ],
+            mistake: 'Tirar hacia el pecho con codos bajos (se convierte en un remo común).'
+          },
+          {
+            id: 'd5_e3',
+            name: 'Curl Martillo en Polea con Soga',
+            badge: 'Braquial & Antebrazo',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '10-12',
+            repMax: 12,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Curl Martillo con Mancuernas', badge: 'Peso Libre' },
+            setup: 'Polea baja con soga. Parate erguido con codos pegados al costado del torso.',
+            cues: [
+              'Mantené el agarre neutro (pulgares arriba) durante todo el recorrido.',
+              'Subí en línea recta sin abrir la soga hacia afuera arriba.',
+              'Controlá la bajada para máxima hipertrofia de braquial y antebrazo.'
+            ],
+            mistake: 'Columpiar la espalda baja para levantar más placas.'
+          },
+          {
+            id: 'd5_e4',
+            name: 'Extensión de Tríceps en Polea Alta',
+            badge: 'Estética Tríceps',
+            badgeType: 'pink',
+            targetSets: 3,
+            targetReps: '10-12',
+            repMax: 12,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Press Francés en Polea / Barra Z', badge: 'Polea / Libre' },
+            setup: 'Polea alta con barra V o soga. Leve inclinación de torso y codos bloqueados al costado.',
+            cues: [
+              'No muevas los codos hacia adelante o atrás; solo gira el antebrazo.',
+              'Extendé por completo abajo haciendo micro-pausa en contracción.',
+              'Subí controlando hasta flexionar bien el codo para rango completo.'
+            ],
+            mistake: 'Encorvar los hombros sobre la barra para empujar con el peso del cuerpo.'
+          },
+          {
+            id: 'd5_e5',
+            name: 'Encogimientos Trapecio Mancuernas / Máquina',
+            badge: 'Espalda Alta',
+            badgeType: 'zinc',
+            targetSets: 3,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Encogimientos con Barra Olímpica', badge: 'Barra Olímpica' },
+            setup: 'Mancuernas pesadas a los costados o máquina de trapecio/gemelos de pie.',
+            cues: [
+              'Incliná el torso muy levemente adelante y elevá hombros hacia las orejas.',
+              'Sostené 1 segundo arriba apretando fuerte el trapecio superior.',
+              'Bajá lento estirando completamente los hombros.'
+            ],
+            mistake: 'Rotar los hombros en círculos (no aporta beneficio y sobrecarga la articulación).'
+          },
+          {
+            id: 'd5_e6',
+            name: 'Crunch en Polea Alta con Soga',
+            badge: 'Core Hipertrófico',
+            badgeType: 'cyan',
+            targetSets: 4,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Rueda Abdominal (Ab Wheel)', badge: 'Core Hipertrófico' },
+            setup: 'De rodillas frente a la polea alta con soga fijada a los costados de la cabeza/nuca.',
+            cues: [
+              'Mantené las caderas fijas arriba (no te sientes sobre los talones).',
+              'Enroscá la columna llevando las costillas hacia la pelvis.',
+              'Exhalá todo el aire en la contracción máxima abajo.'
+            ],
+            mistake: 'Bajar con la espalda recta como una reverencia (trabaja flexores de cadera, no abs).'
+          },
+          {
+            id: 'd5_e7',
+            name: 'Elevación de Talones Sentado / Prensa',
+            badge: 'Sóleo & Gemelos',
+            badgeType: 'zinc',
+            targetSets: 4,
+            targetReps: '12-15',
+            repMax: 15,
+            targetRir: '0-1',
+            rest: 60,
+            highFatigueAccessory: true,
+            alt: { name: 'Gemelos de Pie en Máquina', badge: 'Selectorizada Gorilla' },
+            setup: 'Máquina de gemelos sentado (rodilla a 90° para enfatizar sóleo) o en prensa 45°.',
+            cues: [
+              'Pausa de 2 segundos abajo en estiramiento completo.',
+              'Subí fuerte hasta la máxima flexión plantar con pausa breve arriba.',
+              'Controlá todo el recorrido sin rebotes.'
+            ],
+            mistake: 'Acortar el rango de movimiento haciendo repeticiones rápidas y cortas.'
+          }
+        ]
+      }
+    ];
+
+    const ALL_EXERCISES = ROUTINE_DAYS.flatMap(d => d.exercises.map(ex => ({ ...ex, dayShort: d.short })));
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'neonfit_v2_beastclub_clean_state';
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDefaultState() {
+      const initialGrid = {};
+      for (let i = 1; i <= 7; i++) {
+        initialGrid[i] = 'gym';
+      }
+      return {
+        config: {
+          currentDay: 8, // Default Día 8 / 90, configurable manually in Config
+          soundEnabled: true,
+          vibrationEnabled: true,
+          defaultRest: 90
+        },
+        sportMode: false,
+        activeDayId: 'd1',
+        altToggles: {},
+        exerciseNotes: {}, // { exId: "asiento en 4" }
+        draftSets: {},     // { exId: [{ weight, reps, rir, done }] }
+        sessionStartTime: null,
+        days90Grid: initialGrid, // { 1: 'gym' | 'sport' | 'rest' }
+        workoutHistory: [],
+        scaleHistory: [
+          {
+            id: 'init_scale_1',
+            date: getTodayISO(),
+            weight: 73.0,
+            bodyFat: null,
+            muscleMass: null
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'today';
+    let currentGuideExId = null;
+    let selectedProgressExId = 'd1_e2'; // Press Inclinado Convergente
+    let scaleChartInstance = null;
+    let strengthChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          config: { ...getDefaultState().config, ...(parsed.config || {}) }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore quota errors
+      }
+    }
+
+    // =========================================================================
+    // 3. 90-DAY PHASE & HEADER HELPERS
+    // =========================================================================
+    function getCurrentDayNumber() {
+      const d = parseInt(state.config.currentDay, 10);
+      if (isNaN(d)) return 8;
+      return Math.max(1, Math.min(90, d));
+    }
+
+    function getPhaseInfo(dayNum) {
+      if (dayNum <= 35) {
+        return {
+          num: 1,
+          name: 'Fase 1: Base y Sobrecarga',
+          short: 'FASE 1',
+          range: 'Días 8–35',
+          rir: 'RIR 2 → 1',
+          desc: 'Adaptación biomecánica en máquinas Gorilla, técnica quirúrgica y progresión lineal.'
+        };
+      } else if (dayNum <= 65) {
+        return {
+          num: 2,
+          name: 'Fase 2: Hipertrofia Máxima y Potencia',
+          short: 'FASE 2',
+          range: 'Días 36–65',
+          rir: 'RIR 1 → 0',
+          desc: 'Sobrecarga progresiva agresiva, máxima tensión mecánica y mantenimiento de explosividad.'
+        };
+      } else {
+        return {
+          num: 3,
+          name: 'Fase 3: Pico Estético y Densidad',
+          short: 'FASE 3',
+          range: 'Días 66–90',
+          rir: 'RIR 0 + Intensidad',
+          desc: 'Drop Sets y Rest-Pause en selectorizadas Gorilla + Finishers atléticos para definición.'
+        };
+      }
+    }
+
+    function computeStreak() {
+      const currentDay = getCurrentDayNumber();
+      let streak = 0;
+      for (let d = currentDay; d >= 1; d--) {
+        const st = state.days90Grid[d];
+        if (st === 'gym' || st === 'sport' || st === 'rest') streak++;
+        else if (d === currentDay) continue;
+        else break;
+      }
+      return streak;
+    }
+
+    function updateHeaderUI() {
+      const dayNum = getCurrentDayNumber();
+      const phase = getPhaseInfo(dayNum);
+      document.getElementById('header-day-text').textContent = `DÍA ${dayNum}/90`;
+      document.getElementById('header-phase-text').textContent = phase.short;
+
+      const toggleBtn = document.getElementById('sport-toggle-btn');
+      const toggleKnob = document.getElementById('sport-toggle-knob');
+      if (state.sportMode) {
+        toggleBtn.classList.remove('bg-zinc-800', 'border-borderSubtle');
+        toggleBtn.classList.add('bg-cyberCyan', 'border-cyberCyan');
+        toggleBtn.setAttribute('aria-checked', 'true');
+        toggleKnob.classList.remove('bg-zinc-400', 'translate-x-0');
+        toggleKnob.classList.add('bg-black', 'translate-x-5');
+      } else {
+        toggleBtn.classList.add('bg-zinc-800', 'border-borderSubtle');
+        toggleBtn.classList.remove('bg-cyberCyan', 'border-cyberCyan');
+        toggleBtn.setAttribute('aria-checked', 'false');
+        toggleKnob.classList.add('bg-zinc-400', 'translate-x-0');
+        toggleKnob.classList.remove('bg-black', 'translate-x-5');
+      }
+
+      const sportBar = document.getElementById('sport-mode-bar');
+      if (currentTab === 'today') sportBar.classList.remove('hidden');
+      else sportBar.classList.add('hidden');
+    }
+
+    function toggleSportMode() {
+      state.sportMode = !state.sportMode;
+      saveState();
+      updateHeaderUI();
+      if (currentTab === 'today') renderTodayTab();
+      showToast(state.sportMode ? '⚽ Modo Día de Deporte ACTIVADO' : '⚡ Modo Gym Estándar');
+    }
+
+    // =========================================================================
+    // 4. PROGRESSIVE OVERLOAD ENGINE & EPLEY 1RM
+    // =========================================================================
+    function calcEpley1RM(weight, reps) {
+      const w = parseFloat(weight) || 0;
+      const r = parseInt(reps, 10) || 0;
+      if (w <= 0 || r <= 0) return 0;
+      if (r === 1) return w;
+      return Math.round(w * (1 + r / 30) * 10) / 10;
+    }
+
+    function getLastExerciseLog(exId) {
+      for (let i = state.workoutHistory.length - 1; i >= 0; i--) {
+        const sess = state.workoutHistory[i];
+        const found = sess.exercises.find(e => e.exId === exId && e.sets && e.sets.length > 0);
+        if (found) {
+          let topSet = found.sets[0];
+          found.sets.forEach(s => {
+            const w = parseFloat(s.weight) || 0;
+            const tw = parseFloat(topSet.weight) || 0;
+            const r = parseInt(s.reps, 10) || 0;
+            const tr = parseInt(topSet.reps, 10) || 0;
+            if (w > tw || (w === tw && r > tr)) topSet = s;
+          });
+          return { topSet, date: sess.date };
+        }
+      }
+      return null;
+    }
+
+    function getBest1RMForExercise(exId) {
+      let best = 0;
+      state.workoutHistory.forEach(sess => {
+        const found = sess.exercises.find(e => e.exId === exId);
+        if (found && found.sets) {
+          found.sets.forEach(s => {
+            const rm = calcEpley1RM(s.weight, s.reps);
+            if (rm > best) best = rm;
+          });
+        }
+      });
+      return best;
+    }
+
+    function getEffectiveTargetSets(ex) {
+      if (state.sportMode && ex.highFatigueAccessory) {
+        return Math.max(1, ex.targetSets - 1);
+      }
+      return ex.targetSets;
+    }
+
+    function ensureDraftSets(ex) {
+      const targetCount = getEffectiveTargetSets(ex);
+      if (!state.draftSets[ex.id] || state.draftSets[ex.id].length === 0) {
+        const last = getLastExerciseLog(ex.id);
+        const defaultWeight = last && last.topSet.weight ? last.topSet.weight : '';
+        const arr = [];
+        for (let i = 0; i < targetCount; i++) {
+          arr.push({ weight: defaultWeight, reps: '', rir: '', done: false });
+        }
+        state.draftSets[ex.id] = arr;
+      }
+      return state.draftSets[ex.id];
+    }
+
+    // =========================================================================
+    // 5. FLOATING REST TIMER + WEB AUDIO API + VIBRATION
+    // =========================================================================
+    let timerInterval = null;
+    let timerRemaining = 0;
+    let timerTotal = 90;
+    let timerExName = '';
+
+    function playTimerChime() {
+      if (state.config.vibrationEnabled && navigator.vibrate) {
+        navigator.vibrate([180, 80, 220]);
+      }
+      if (!state.config.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function startRestTimer(seconds, exName) {
+      clearInterval(timerInterval);
+      timerTotal = seconds || state.config.defaultRest || 90;
+      timerRemaining = timerTotal;
+      timerExName = exName || 'Siguiente serie';
+      document.getElementById('rest-timer-bar').classList.remove('hidden');
+      document.getElementById('timer-ex-label').textContent = timerExName;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timerRemaining--;
+        if (timerRemaining <= 0) {
+          clearInterval(timerInterval);
+          timerRemaining = 0;
+          updateTimerDisplay();
+          playTimerChime();
+          showToast('⏱️ ¡Descanso terminado! A darle');
+          setTimeout(() => {
+            if (timerRemaining === 0) {
+              document.getElementById('rest-timer-bar').classList.add('hidden');
+            }
+          }, 2500);
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+      const s = String(timerRemaining % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      const ring = document.getElementById('timer-progress-ring');
+      const circumference = 119.38;
+      const ratio = timerTotal > 0 ? timerRemaining / timerTotal : 0;
+      ring.style.strokeDashoffset = circumference * (1 - ratio);
+    }
+
+    function setTimerPreset(sec) {
+      startRestTimer(sec, timerExName);
+    }
+
+    function adjustTimer(delta) {
+      timerRemaining = Math.max(5, timerRemaining + delta);
+      if (timerRemaining > timerTotal) timerTotal = timerRemaining;
+      updateTimerDisplay();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      document.getElementById('rest-timer-bar').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-neonPink', isActive);
+        btn.classList.toggle('bg-neonPink/10', isActive);
+        btn.classList.toggle('text-zinc-500', !isActive);
+      });
+      updateHeaderUI();
+
+      if (tabName === 'today') renderTodayTab();
+      else if (tabName === 'days90') renderDays90Tab();
+      else if (tabName === 'progress') renderProgressTab();
+      else if (tabName === 'config') renderConfigTab();
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // =========================================================================
+    // 7. TAB 1: HOY (ENTRENAMIENTO)
+    // =========================================================================
+    function selectWorkoutDay(dayId) {
+      state.activeDayId = dayId;
+      saveState();
+      renderTodayTab();
+    }
+
+    function toggleAltExercise(exId) {
+      state.altToggles[exId] = !state.altToggles[exId];
+      saveState();
+      renderTodayTab();
+    }
+
+    function updateSetField(exId, idx, field, val) {
+      if (!state.draftSets[exId] || !state.draftSets[exId][idx]) return;
+      if (!state.sessionStartTime) state.sessionStartTime = Date.now();
+      state.draftSets[exId][idx][field] = val;
+      saveState();
+      updateLiveVolumeBanner();
+    }
+
+    function toggleSetDone(exId, idx, restSec, exName) {
+      if (!state.draftSets[exId] || !state.draftSets[exId][idx]) return;
+      if (!state.sessionStartTime) state.sessionStartTime = Date.now();
+      const setObj = state.draftSets[exId][idx];
+      setObj.done = !setObj.done;
+      saveState();
+      if (setObj.done) {
+        startRestTimer(restSec, exName);
+      }
+      renderTodayTab();
+    }
+
+    function addSetRow(exId) {
+      if (!state.draftSets[exId]) state.draftSets[exId] = [];
+      const prev = state.draftSets[exId][state.draftSets[exId].length - 1];
+      state.draftSets[exId].push({
+        weight: prev ? prev.weight : '',
+        reps: prev ? prev.reps : '',
+        rir: '',
+        done: false
+      });
+      saveState();
+      renderTodayTab();
+    }
+
+    function removeSetRow(exId) {
+      if (!state.draftSets[exId] || state.draftSets[exId].length <= 1) return;
+      state.draftSets[exId].pop();
+      saveState();
+      renderTodayTab();
+    }
+
+    function calcLiveSessionStats(dayObj) {
+      let vol = 0;
+      let doneSets = 0;
+      let totalSets = 0;
+      dayObj.exercises.forEach(ex => {
+        if (ex.isFinisher && state.sportMode) return;
+        const sets = ensureDraftSets(ex);
+        const visibleCount = state.sportMode && ex.highFatigueAccessory ? Math.min(sets.length, getEffectiveTargetSets(ex)) : sets.length;
+        totalSets += visibleCount;
+        for (let i = 0; i < visibleCount; i++) {
+          const s = sets[i];
+          if (s.done) {
+            doneSets++;
+            vol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+          }
+        }
+      });
+      return { vol: Math.round(vol), doneSets, totalSets };
+    }
+
+    function updateLiveVolumeBanner() {
+      const dayObj = ROUTINE_DAYS.find(d => d.id === state.activeDayId) || ROUTINE_DAYS[0];
+      const stats = calcLiveSessionStats(dayObj);
+      const volEl = document.getElementById('live-vol-val');
+      const setsEl = document.getElementById('live-sets-val');
+      if (volEl) volEl.textContent = `${stats.vol.toLocaleString('es-AR')} kg`;
+      if (setsEl) setsEl.textContent = `${stats.doneSets}/${stats.totalSets}`;
+    }
+
+    function getBadgeClasses(type) {
+      if (type === 'cyan') return 'bg-cyberCyan/15 text-cyberCyan border-cyberCyan/30';
+      if (type === 'pink') return 'bg-neonPink/15 text-neonPink border-neonPink/30';
+      return 'bg-zinc-800/90 text-zinc-300 border-zinc-700';
+    }
+
+    function renderTodayTab() {
+      const dayObj = ROUTINE_DAYS.find(d => d.id === state.activeDayId) || ROUTINE_DAYS[0];
+      const dayNum = getCurrentDayNumber();
+      const phase = getPhaseInfo(dayNum);
+      const stats = calcLiveSessionStats(dayObj);
+
+      let html = `<div class="tab-pane space-y-4">`;
+
+      // Sport Mode Active Alert
+      if (state.sportMode) {
+        html += `
+          <div class="bg-cyberCyan/10 border border-cyberCyan/40 rounded-2xl p-3 flex items-start gap-2.5">
+            <span class="text-base mt-0.5">🛡️</span>
+            <div class="text-xs text-cyan-100 leading-relaxed">
+              <strong class="text-cyberCyan">Modo Día de Deporte activo:</strong> Se redujo 1 serie en accesorios de alta fatiga y se ocultó el Finisher Atlético para proteger tu recuperación.
+            </div>
+          </div>
+        `;
+      }
+
+      // 5-Day Selector
+      html += `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">`;
+      ROUTINE_DAYS.forEach(d => {
+        const active = d.id === dayObj.id;
+        html += `
+          <button onclick="selectWorkoutDay('${d.id}')" class="shrink-0 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition active:scale-95 ${
+            active
+              ? 'bg-neonPink text-white border-neonPink shadow-neonSm'
+              : 'bg-card text-zinc-400 border-borderSubtle hover:text-zinc-200'
+          }">
+            ${d.short}
+          </button>
+        `;
+      });
+      html += `</div>`;
+
+      // Day Header + Live Stats
+      html += `
+        <div class="bg-card border border-borderSubtle rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-neonPink">${phase.short} • ${phase.rir}</div>
+            <h2 class="text-base font-black text-white leading-tight mt-0.5">${dayObj.title}</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">${dayObj.subtitle}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-bold uppercase text-zinc-500">Volumen</div>
+            <div id="live-vol-val" class="text-sm font-black text-white tabular-nums">${stats.vol.toLocaleString('es-AR')} kg</div>
+            <div class="text-[10px] font-bold text-emeraldOk tabular-nums">Series: <span id="live-sets-val">${stats.doneSets}/${stats.totalSets}</span></div>
+          </div>
+        </div>
+      `;
+
+      // Exercise Cards
+      dayObj.exercises.forEach((ex, exIndex) => {
+        if (ex.isFinisher && state.sportMode) {
+          html += `
+            <div class="bg-card border border-cyberCyan/30 rounded-2xl p-3.5 flex items-center justify-between gap-3 opacity-80">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase text-cyberCyan">Finisher Oculto (Día de Deporte)</div>
+                <div class="text-xs font-bold text-zinc-400 mt-0.5">${ex.name}</div>
+              </div>
+              <span class="text-xs font-bold text-cyberCyan px-2.5 py-1 rounded-lg bg-cyberCyan/10">Protegido</span>
+            </div>
+          `;
+          return;
+        }
+
+        const isAlt = !!state.altToggles[ex.id];
+        const displayName = isAlt ? ex.alt.name : ex.name;
+        const displayBadge = isAlt ? ex.alt.badge : ex.badge;
+        const effectiveTarget = getEffectiveTargetSets(ex);
+        const sets = ensureDraftSets(ex);
+        const visibleCount = state.sportMode && ex.highFatigueAccessory ? Math.min(sets.length, effectiveTarget) : sets.length;
+        const lastLog = getLastExerciseLog(ex.id);
+        const hasNote = !!(state.exerciseNotes[ex.id] && state.exerciseNotes[ex.id].trim());
+
+        // Progressive Overload Suggestion
+        let overloadHtml = `<span class="text-zinc-400">Sin registro previo — Marcá tu peso base hoy</span>`;
+        if (lastLog && lastLog.topSet) {
+          const lw = parseFloat(lastLog.topSet.weight) || 0;
+          const lr = parseInt(lastLog.topSet.reps, 10) || 0;
+          if (lw > 0 && lr > 0) {
+            const reachedMax = ex.repMax && lr >= ex.repMax;
+            const suggestion = reachedMax
+              ? `Subí a <strong>${lw + 2.5} kg</strong> (+2.5 kg)`
+              : `Buscá <strong>${lw} kg × ${lr + 1}</strong> (+1 rep)`;
+            overloadHtml = `<span class="text-zinc-300">Última: <strong>${lw}kg × ${lr}</strong></span> <span class="text-neonPink font-extrabold">→ ${suggestion}</span>`;
+          }
+        }
+
+        html += `
+          <div class="bg-card border border-borderSubtle rounded-2xl p-3.5 space-y-3">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-black text-zinc-500">#${exIndex + 1}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${getBadgeClasses(ex.badgeType)}">${displayBadge}</span>
+                  ${isAlt ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-zinc-800 text-amber-300">Alternativa</span>` : ''}
+                  ${state.sportMode && ex.highFatigueAccessory ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-cyberCyan/15 text-cyberCyan">-1 serie</span>` : ''}
+                </div>
+                <h3 class="text-sm font-extrabold text-white leading-snug">${displayName}</h3>
+              </div>
+              <div class="text-right shrink-0 bg-oled border border-borderSubtle rounded-xl px-2.5 py-1.5">
+                <div class="text-xs font-black text-white">${effectiveTarget} × ${ex.targetReps}</div>
+                <div class="text-[10px] font-bold text-neonPink">RIR ${ex.targetRir}</div>
+              </div>
+            </div>
+
+            <!-- Action Row: Guía Técnica + Alternativa -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openGuideModal('${ex.id}')" class="min-h-[42px] px-3 rounded-xl bg-neonPink/10 border border-neonPink/50 text-neonPink text-xs font-extrabold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <span>📋</span>
+                <span>Guía Técnica${hasNote ? ' •' : ''}</span>
+              </button>
+              <button onclick="toggleAltExercise('${ex.id}')" class="min-h-[42px] px-3 rounded-xl bg-oled border border-borderSubtle text-zinc-300 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <span>⇄</span>
+                <span>${isAlt ? 'Volver a Gorilla' : 'Alternativa'}</span>
+              </button>
+            </div>
+
+            <!-- Progressive Overload Pill -->
+            <div class="bg-oled border border-borderSubtle/80 rounded-xl px-3 py-2 text-[11px] leading-snug">
+              ⚡ ${overloadHtml}
+            </div>
+
+            <!-- Set Logger Table -->
+            <div class="space-y-2">
+              <div class="grid grid-cols-12 gap-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500 text-center">
+                <div class="col-span-2">Serie</div>
+                <div class="col-span-3">Kg</div>
+                <div class="col-span-3">Reps</div>
+                <div class="col-span-2">RIR</div>
+                <div class="col-span-2">OK</div>
+              </div>
+        `;
+
+        for (let idx = 0; idx < visibleCount; idx++) {
+          const s = sets[idx];
+          html += `
+            <div class="grid grid-cols-12 gap-1.5 items-center p-1 rounded-xl transition ${s.done ? 'bg-emeraldOk/10 border border-emeraldOk/30' : 'bg-oled/60 border border-transparent'}">
+              <div class="col-span-2 text-center text-xs font-black ${s.done ? 'text-emeraldOk' : 'text-zinc-400'}">${idx + 1}</div>
+              <div class="col-span-3">
+                <input type="number" step="0.5" inputmode="decimal" placeholder="0" value="${s.weight}"
+                  onchange="updateSetField('${ex.id}', ${idx}, 'weight', this.value)"
+                  class="w-full h-11 rounded-xl bg-card border border-borderSubtle text-center text-sm font-bold text-white focus:border-neonPink focus:outline-none" />
+              </div>
+              <div class="col-span-3">
+                <input type="number" inputmode="numeric" placeholder="${ex.targetReps.split('-')[0].replace(/\D/g,'') || '8'}" value="${s.reps}"
+                  onchange="updateSetField('${ex.id}', ${idx}, 'reps', this.value)"
+                  class="w-full h-11 rounded-xl bg-card border border-borderSubtle text-center text-sm font-bold text-white focus:border-neonPink focus:outline-none" />
+              </div>
+              <div class="col-span-2">
+                <input type="number" inputmode="numeric" placeholder="1" value="${s.rir}"
+                  onchange="updateSetField('${ex.id}', ${idx}, 'rir', this.value)"
+                  class="w-full h-11 rounded-xl bg-card border border-borderSubtle text-center text-sm font-bold text-zinc-300 focus:border-neonPink focus:outline-none" />
+              </div>
+              <div class="col-span-2 flex justify-center">
+                <button onclick="toggleSetDone('${ex.id}', ${idx}, ${ex.rest}, '${displayName.replace(/'/g, "\\'")}')"
+                  class="w-11 h-11 rounded-xl font-black text-base flex items-center justify-center transition active:scale-90 ${
+                    s.done
+                      ? 'bg-emeraldOk text-black shadow-emeraldSm'
+                      : 'bg-card border border-borderSubtle text-zinc-500 hover:border-emeraldOk/50'
+                  }">
+                  ✓
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+              <div class="flex items-center justify-between pt-1">
+                <div class="text-[10px] font-semibold text-zinc-500">Descanso: <span class="text-zinc-300 font-bold">${ex.rest}s</span></div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="removeSetRow('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-oled border border-borderSubtle text-[11px] font-bold text-zinc-400 active:scale-95">− Serie</button>
+                  <button onclick="addSetRow('${ex.id}')" class="px-2.5 py-1.5 rounded-lg bg-oled border border-borderSubtle text-[11px] font-bold text-neonPink active:scale-95">+ Serie</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      // Finish Session Button
+      html += `
+        <div class="pt-2">
+          <button onclick="finishWorkoutSession()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-neonPink to-neonPinkLight text-white font-black text-sm tracking-wider shadow-neon active:scale-[0.98] transition">
+            FINALIZAR SESIÓN
+          </button>
+        </div>
+      </div>`;
+
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    function finishWorkoutSession() {
+      const dayObj = ROUTINE_DAYS.find(d => d.id === state.activeDayId) || ROUTINE_DAYS[0];
+      let totalVolume = 0;
+      let totalSets = 0;
+      const loggedExercises = [];
+      const newPRs = [];
+
+      dayObj.exercises.forEach(ex => {
+        if (ex.isFinisher && state.sportMode) return;
+        const sets = state.draftSets[ex.id] || [];
+        const completed = sets.filter(s => s.done || (parseFloat(s.weight) > 0 && parseInt(s.reps, 10) > 0));
+        if (completed.length > 0) {
+          const prevBest1RM = getBest1RMForExercise(ex.id);
+          let sessionBest1RM = 0;
+          completed.forEach(s => {
+            const w = parseFloat(s.weight) || 0;
+            const r = parseInt(s.reps, 10) || 0;
+            totalVolume += w * r;
+            totalSets++;
+            const rm = calcEpley1RM(w, r);
+            if (rm > sessionBest1RM) sessionBest1RM = rm;
+          });
+
+          if (sessionBest1RM > 0 && sessionBest1RM > prevBest1RM && prevBest1RM > 0) {
+            newPRs.push({ name: ex.name, rm: sessionBest1RM });
+          }
+
+          loggedExercises.push({
+            exId: ex.id,
+            name: state.altToggles[ex.id] ? ex.alt.name : ex.name,
+            sets: completed.map(s => ({
+              weight: parseFloat(s.weight) || 0,
+              reps: parseInt(s.reps, 10) || 0,
+              rir: s.rir
+            }))
+          });
+        }
+      });
+
+      if (totalSets === 0) {
+        showToast('Marcá al menos 1 serie antes de finalizar');
+        return;
+      }
+
+      const durationMin = state.sessionStartTime
+        ? Math.max(1, Math.round((Date.now() - state.sessionStartTime) / 60000))
+        : 45;
+
+      const session = {
+        id: 'ws_' + Date.now(),
+        date: getTodayISO(),
+        dayId: dayObj.id,
+        dayTitle: dayObj.title,
+        totalVolume: Math.round(totalVolume),
+        totalSets,
+        durationMin,
+        sportMode: state.sportMode,
+        prsCount: newPRs.length,
+        exercises: loggedExercises
+      };
+
+      state.workoutHistory.push(session);
+      const todayNum = getCurrentDayNumber();
+      state.days90Grid[todayNum] = 'gym';
+      state.sessionStartTime = null;
+
+      // Reset done flags while keeping last weights
+      dayObj.exercises.forEach(ex => {
+        if (state.draftSets[ex.id]) {
+          state.draftSets[ex.id] = state.draftSets[ex.id].map(s => ({ ...s, done: false }));
+        }
+      });
+
+      saveState();
+      stopTimer();
+      renderTodayTab();
+
+      document.getElementById('sum-subtitle').textContent = `${dayObj.title} • Día ${todayNum}/90 completado`;
+      document.getElementById('sum-volume').textContent = `${Math.round(totalVolume).toLocaleString('es-AR')} kg`;
+      document.getElementById('sum-sets').textContent = totalSets;
+      document.getElementById('sum-duration').textContent = `${durationMin} min`;
+
+      const prListBox = document.getElementById('sum-pr-list');
+      const prItems = document.getElementById('sum-pr-items');
+      if (newPRs.length > 0) {
+        prListBox.classList.remove('hidden');
+        prItems.innerHTML = newPRs.map(p => `<div>• <strong>${p.name}</strong>: ${p.rm} kg</div>`).join('');
+      } else {
+        prListBox.classList.add('hidden');
+      }
+
+      document.getElementById('summary-modal').classList.remove('hidden');
+    }
+
+    function closeSummaryModal() {
+      document.getElementById('summary-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. GUÍA TÉCNICA MODAL (SIN VIDEOS)
+    // =========================================================================
+    function openGuideModal(exId) {
+      const ex = ALL_EXERCISES.find(e => e.id === exId);
+      if (!ex) return;
+      currentGuideExId = exId;
+      const isAlt = !!state.altToggles[exId];
+
+      document.getElementById('gm-badge').textContent = isAlt ? ex.alt.badge : ex.badge;
+      document.getElementById('gm-title').textContent = isAlt ? ex.alt.name : ex.name;
+      document.getElementById('gm-setup').textContent = ex.setup;
+      document.getElementById('gm-mistake').textContent = ex.mistake;
+      document.getElementById('gm-cues').innerHTML = ex.cues
+        .map((c, i) => `<li class="flex items-start gap-2"><span class="text-neonPink font-black">${i + 1}.</span><span>${c}</span></li>`)
+        .join('');
+
+      document.getElementById('gm-notes').value = state.exerciseNotes[exId] || '';
+      document.getElementById('gm-notes-saved').classList.add('hidden');
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    let noteSaveTimer = null;
+    function saveExerciseNote(val) {
+      if (!currentGuideExId) return;
+      state.exerciseNotes[currentGuideExId] = val;
+      saveState();
+      const savedEl = document.getElementById('gm-notes-saved');
+      savedEl.classList.remove('hidden');
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => {
+        savedEl.classList.add('hidden');
+      }, 1500);
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+      currentGuideExId = null;
+      if (currentTab === 'today') renderTodayTab();
+    }
+
+    // =========================================================================
+    // 9. TAB 2: 90 DÍAS (PLAN, FASES Y GRILLA)
+    // =========================================================================
+    function cycleDayStatus(dayNum) {
+      const order = ['gym', 'sport', 'rest', 'pending'];
+      const current = state.days90Grid[dayNum] || 'pending';
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      if (next === 'pending') delete state.days90Grid[dayNum];
+      else state.days90Grid[dayNum] = next;
+      saveState();
+      renderDays90Tab();
+    }
+
+    function renderDays90Tab() {
+      const dayNum = getCurrentDayNumber();
+      const remaining = 90 - dayNum;
+      const pct = Math.round((dayNum / 90) * 100);
+      const phase = getPhaseInfo(dayNum);
+      const streak = computeStreak();
+
+      let gymCount = 0;
+      let sportCount = 0;
+      Object.values(state.days90Grid).forEach(v => {
+        if (v === 'gym') gymCount++;
+        if (v === 'sport') sportCount++;
+      });
+
+      const phases = [
+        { num: 1, title: 'Fase 1: Base y Sobrecarga', range: 'Días 8–35', rir: 'RIR 2 → 1', desc: 'Adaptación biomecánica en máquinas Gorilla y progresión lineal.' },
+        { num: 2, title: 'Fase 2: Hipertrofia Máxima y Potencia', range: 'Días 36–65', rir: 'RIR 1 → 0', desc: 'Sobrecarga agresiva, potencia explosiva y volumen óptimo.' },
+        { num: 3, title: 'Fase 3: Pico Estético y Densidad', range: 'Días 66–90', rir: 'RIR 0 + Intensidad', desc: 'Drop Sets, Rest-Pause en selectorizadas y finishers atléticos.' }
+      ];
+
+      let html = `
+        <div class="tab-pane space-y-4">
+          <!-- Hero Progress Card -->
+          <div class="bg-card border border-neonPink/40 rounded-3xl p-4 shadow-neonSm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-neonPink">Transformación 90 Días</div>
+                <h2 class="text-2xl font-black text-white mt-0.5">DÍA ${dayNum} <span class="text-zinc-500 text-base font-bold">/ 90</span></h2>
+              </div>
+              <div class="text-right">
+                <div class="text-xs font-extrabold text-cyberCyan">${remaining} días restantes</div>
+                <div class="text-[11px] font-bold text-zinc-400">Racha: <span class="text-white">${streak} días 🔥</span></div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="w-full h-3 bg-oled rounded-full overflow-hidden border border-borderSubtle">
+                <div class="h-full bg-gradient-to-r from-neonPink to-neonPinkLight rounded-full transition-all duration-500 shadow-neonSm" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-bold text-zinc-500">
+                <span>${phase.name}</span>
+                <span class="text-neonPink">${pct}%</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="bg-oled border border-borderSubtle rounded-2xl p-2.5 text-center">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase">Gym</div>
+                <div class="text-base font-black text-neonPink">${gymCount}</div>
+              </div>
+              <div class="bg-oled border border-borderSubtle rounded-2xl p-2.5 text-center">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase">Deporte</div>
+                <div class="text-base font-black text-cyberCyan">${sportCount}</div>
+              </div>
+              <div class="bg-oled border border-borderSubtle rounded-2xl p-2.5 text-center">
+                <div class="text-[10px] font-bold text-zinc-500 uppercase">Fase</div>
+                <div class="text-base font-black text-white">${phase.num} / 3</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phases -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-400 px-1">Fases del Protocolo</h3>
+            ${phases.map(p => {
+              const isActive = p.num === phase.num;
+              return `
+                <div class="bg-card border ${isActive ? 'border-neonPink shadow-neonSm' : 'border-borderSubtle opacity-75'} rounded-2xl p-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="text-xs font-extrabold ${isActive ? 'text-white' : 'text-zinc-300'}">${p.title}</div>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${isActive ? 'bg-neonPink text-white' : 'bg-oled text-zinc-400'}">${p.range}</span>
+                  </div>
+                  <div class="text-[11px] text-zinc-400 mt-1">${p.desc} <span class="text-cyberCyan font-bold">(${p.rir})</span></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 90-Day Interactive Grid -->
+          <div class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Grilla 90 Días</h3>
+              <span class="text-[10px] text-zinc-500">Tocá un día para alternar</span>
+            </div>
+
+            <div class="flex flex-wrap gap-3 text-[10px] font-bold text-zinc-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-neonPink inline-block"></span>Gym</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-cyberCyan inline-block"></span>Deporte</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violetSport/60 inline-block"></span>Descanso</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-oled border border-borderSubtle inline-block"></span>Pendiente</span>
+            </div>
+
+            <div class="grid grid-cols-10 gap-1.5">
+      `;
+
+      for (let d = 1; d <= 90; d++) {
+        const st = state.days90Grid[d] || 'pending';
+        const isToday = d === dayNum;
+        let cls = 'bg-oled text-zinc-500 border-borderSubtle';
+        if (st === 'gym') cls = 'bg-neonPink text-white border-neonPink';
+        else if (st === 'sport') cls = 'bg-cyberCyan text-black border-cyberCyan';
+        else if (st === 'rest') cls = 'bg-violetSport/30 text-violet-200 border-violetSport/60';
+
+        html += `
+          <button onclick="cycleDayStatus(${d})" class="aspect-square rounded-lg border text-[10px] font-black flex items-center justify-center active:scale-90 transition ${cls} ${isToday ? 'ring-2 ring-white today-pulse' : ''}">
+            ${d}
+          </button>
+        `;
+      }
+
+      html += `</div></div></div>`;
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 10. TAB 3: PROGRESO (BALANZA BEAST CLUB + FUERZA CHART.JS)
+    // =========================================================================
+    function renderProgressTab() {
+      const sortedScale = [...state.scaleHistory].sort((a, b) => a.date.localeCompare(b.date));
+      const first = sortedScale[0];
+      const latest = sortedScale[sortedScale.length - 1];
+      const weightDelta = first && latest ? (latest.weight - first.weight).toFixed(1) : '0.0';
+
+      let html = `
+        <div class="tab-pane space-y-4">
+          <!-- Strength Evolution Chart -->
+          <div class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-3">
+            <div>
+              <label for="progress-ex-select" class="text-[10px] font-extrabold uppercase tracking-wider text-neonPink">Evolución de Fuerza (1RM Est. & Peso Máx)</label>
+              <select id="progress-ex-select" onchange="onProgressExChange(this.value)" class="mt-1.5 w-full h-11 px-3 rounded-xl bg-oled border border-borderSubtle text-xs font-bold text-white focus:border-neonPink focus:outline-none">
+                ${ALL_EXERCISES.map(ex => `<option value="${ex.id}" ${ex.id === selectedProgressExId ? 'selected' : ''}>${ex.dayShort} — ${ex.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="relative h-48 w-full">
+              <canvas id="strength-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Balanza Beast Club Summary -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-card border border-neonPink/40 rounded-2xl p-3">
+              <div class="text-[10px] font-bold uppercase text-zinc-500">Peso</div>
+              <div class="text-base font-black text-white mt-0.5">${latest ? latest.weight.toFixed(1) : '—'} <span class="text-[10px]">kg</span></div>
+              <div class="text-[10px] font-bold ${parseFloat(weightDelta) <= 0 ? 'text-emeraldOk' : 'text-cyberCyan'}">${parseFloat(weightDelta) > 0 ? '+' : ''}${weightDelta} kg</div>
+            </div>
+            <div class="bg-card border border-borderSubtle rounded-2xl p-3">
+              <div class="text-[10px] font-bold uppercase text-zinc-500">% Grasa</div>
+              <div class="text-base font-black text-cyberCyan mt-0.5">${latest && latest.bodyFat != null ? latest.bodyFat + '%' : '—'}</div>
+              <div class="text-[10px] text-zinc-500">Beast Club</div>
+            </div>
+            <div class="bg-card border border-borderSubtle rounded-2xl p-3">
+              <div class="text-[10px] font-bold uppercase text-zinc-500">Músculo</div>
+              <div class="text-base font-black text-emeraldOk mt-0.5">${latest && latest.muscleMass != null ? latest.muscleMass + ' kg' : '—'}</div>
+              <div class="text-[10px] text-zinc-500">Masa magra</div>
+            </div>
+          </div>
+
+          <!-- Balanza Chart -->
+          <div class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyberCyan">Gráfico Balanza Beast Club</div>
+            <div class="relative h-48 w-full">
+              <canvas id="scale-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- New Scale Entry Form -->
+          <form onsubmit="addScaleEntry(event)" class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Registrar Medición Balanza Beast Club</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[10px] font-bold text-zinc-400">Fecha</label>
+                <input id="sc-date" type="date" required value="${getTodayISO()}" class="mt-1 w-full h-11 px-3 rounded-xl bg-oled border border-borderSubtle text-xs font-bold text-white focus:border-neonPink focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-zinc-400">Peso (kg) *</label>
+                <input id="sc-weight" type="number" step="0.1" required placeholder="72.5" class="mt-1 w-full h-11 px-3 rounded-xl bg-oled border border-borderSubtle text-xs font-bold text-white focus:border-neonPink focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-zinc-400">% Grasa</label>
+                <input id="sc-fat" type="number" step="0.1" placeholder="16.0" class="mt-1 w-full h-11 px-3 rounded-xl bg-oled border border-borderSubtle text-xs font-bold text-white focus:border-neonPink focus:outline-none" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-zinc-400">Masa Muscular (kg)</label>
+                <input id="sc-muscle" type="number" step="0.1" placeholder="34.5" class="mt-1 w-full h-11 px-3 rounded-xl bg-oled border border-borderSubtle text-xs font-bold text-white focus:border-neonPink focus:outline-none" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-neonPink text-white text-xs font-black tracking-wider shadow-neonSm active:scale-[0.98] transition">
+              GUARDAR MEDICIÓN
+            </button>
+          </form>
+
+          <!-- Scale History Table -->
+          <div class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">Historial Balanza</h3>
+            <div class="space-y-2">
+              ${[...sortedScale].reverse().map(item => `
+                <div class="bg-oled border border-borderSubtle rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] font-bold text-zinc-500">${item.date}</div>
+                    <div class="text-xs font-extrabold text-white mt-0.5">
+                      ${item.weight} kg
+                      ${item.bodyFat != null ? `<span class="text-cyberCyan ml-2">${item.bodyFat}% grasa</span>` : ''}
+                      ${item.muscleMass != null ? `<span class="text-emeraldOk ml-2">${item.muscleMass}kg músc</span>` : ''}
+                    </div>
+                  </div>
+                  ${sortedScale.length > 1 ? `<button onclick="deleteScaleEntry('${item.id}')" class="w-8 h-8 rounded-lg bg-card border border-borderSubtle text-zinc-500 text-xs font-bold active:scale-90">✕</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Workout Sessions History -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-400 px-1">Últimas Sesiones (${state.workoutHistory.length})</h3>
+            ${state.workoutHistory.length === 0 ? `
+              <div class="bg-card border border-borderSubtle rounded-2xl p-5 text-center text-xs text-zinc-500">
+                Completá tu primer entrenamiento en <strong class="text-neonPink">Hoy</strong> para ver tu historial acá.
+              </div>
+            ` : [...state.workoutHistory].reverse().slice(0, 10).map(sess => `
+              <details class="bg-card border border-borderSubtle rounded-2xl overflow-hidden">
+                <summary class="p-3.5 flex items-center justify-between cursor-pointer list-none">
+                  <div>
+                    <div class="text-[10px] font-bold text-zinc-500">${sess.date} • ${sess.durationMin || 45} min</div>
+                    <div class="text-xs font-extrabold text-white mt-0.5">${sess.dayTitle}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs font-black text-neonPink">${(sess.totalVolume || 0).toLocaleString('es-AR')} kg</div>
+                    <div class="text-[10px] text-zinc-400">${sess.totalSets} series</div>
+                  </div>
+                </summary>
+                <div class="px-3.5 pb-3.5 pt-1 border-t border-borderSubtle/60 space-y-1.5">
+                  ${sess.exercises.map(ex => `
+                    <div class="text-[11px] flex justify-between gap-2 text-zinc-300">
+                      <span class="font-semibold truncate">${ex.name}</span>
+                      <span class="text-zinc-400 shrink-0">${ex.sets.map(s => `${s.weight}×${s.reps}`).join(' | ')}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('main-content').innerHTML = html;
+      renderStrengthChart();
+      renderScaleChart(sortedScale);
+    }
+
+    function onProgressExChange(exId) {
+      selectedProgressExId = exId;
+      renderStrengthChart();
+    }
+
+    function renderStrengthChart() {
+      const ctx = document.getElementById('strength-chart');
+      if (!ctx) return;
+      if (strengthChartInstance) strengthChartInstance.destroy();
+
+      const labels = [];
+      const data1RM = [];
+      const dataMaxW = [];
+
+      state.workoutHistory.forEach(sess => {
+        const found = sess.exercises.find(e => e.exId === selectedProgressExId);
+        if (found && found.sets && found.sets.length > 0) {
+          let bestRM = 0;
+          let maxW = 0;
+          found.sets.forEach(s => {
+            const rm = calcEpley1RM(s.weight, s.reps);
+            if (rm > bestRM) bestRM = rm;
+            if (s.weight > maxW) maxW = s.weight;
+          });
+          labels.push(sess.date.slice(5));
+          data1RM.push(bestRM);
+          dataMaxW.push(maxW);
+        }
+      });
+
+      strengthChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['Sin datos'],
+          datasets: [
+            {
+              label: '1RM Est. (kg)',
+              data: data1RM.length ? data1RM : [0],
+              borderColor: '#ff007f',
+              backgroundColor: 'rgba(255,0,127,0.18)',
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.35,
+              pointBackgroundColor: '#ff007f',
+              pointRadius: 4
+            },
+            {
+              label: 'Peso Máx (kg)',
+              data: dataMaxW.length ? dataMaxW : [0],
+              borderColor: '#00f0ff',
+              borderWidth: 2,
+              borderDash: [4, 4],
+              fill: false,
+              tension: 0.35,
+              pointBackgroundColor: '#00f0ff',
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#a1a1aa', font: { size: 10, weight: 'bold' } } } },
+          scales: {
+            x: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#181824' } },
+            y: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#181824' } }
+          }
+        }
+      });
+    }
+
+    function renderScaleChart(sorted) {
+      const ctx = document.getElementById('scale-chart');
+      if (!ctx) return;
+      if (scaleChartInstance) scaleChartInstance.destroy();
+
+      const labels = sorted.map(s => s.date.slice(5));
+      const weights = sorted.map(s => s.weight);
+      const muscles = sorted.map(s => s.muscleMass);
+      const fats = sorted.map(s => s.bodyFat);
+      const hasMuscle = muscles.some(v => v != null);
+
+      scaleChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Peso (kg)',
+              data: weights,
+              borderColor: '#ff007f',
+              backgroundColor: 'rgba(255,0,127,0.12)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointBackgroundColor: '#ff007f',
+              pointRadius: 4
+            },
+            {
+              label: hasMuscle ? 'Músculo (kg)' : '% Grasa',
+              data: hasMuscle ? muscles : fats,
+              borderColor: '#00f0ff',
+              borderWidth: 2,
+              tension: 0.35,
+              spanGaps: true,
+              pointBackgroundColor: '#00f0ff',
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#a1a1aa', font: { size: 10, weight: 'bold' } } } },
+          scales: {
+            x: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#181824' } },
+            y: { ticks: { color: '#71717a', font: { size: 10 } }, grid: { color: '#181824' } }
+          }
+        }
+      });
+    }
+
+    function addScaleEntry(e) {
+      e.preventDefault();
+      const date = document.getElementById('sc-date').value;
+      const weight = parseFloat(document.getElementById('sc-weight').value);
+      const fatVal = document.getElementById('sc-fat').value;
+      const muscleVal = document.getElementById('sc-muscle').value;
+      if (!date || isNaN(weight)) return;
+
+      state.scaleHistory.push({
+        id: 'sc_' + Date.now(),
+        date,
+        weight,
+        bodyFat: fatVal !== '' ? parseFloat(fatVal) : null,
+        muscleMass: muscleVal !== '' ? parseFloat(muscleVal) : null
+      });
+      saveState();
+      renderProgressTab();
+      showToast('⚖️ Medición guardada');
+    }
+
+    function deleteScaleEntry(id) {
+      state.scaleHistory = state.scaleHistory.filter(i => i.id !== id);
+      saveState();
+      renderProgressTab();
+      showToast('Medición eliminada');
+    }
+
+    // =========================================================================
+    // 11. TAB 4: CONFIG (BACKUP JSON, DÍA ACTUAL, RESET)
+    // =========================================================================
+    function renderConfigTab() {
+      const dayNum = getCurrentDayNumber();
+      const html = `
+        <div class="tab-pane space-y-4">
+          <div class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-4">
+            <h2 class="text-sm font-black text-white uppercase tracking-wider">Ajustes del Plan</h2>
+
+            <!-- Manual Day Adjustment -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-zinc-300">Día Actual del Reto (1 a 90)</label>
+              <div class="flex items-center gap-2">
+                <button onclick="changeCurrentDay(-1)" class="w-12 h-11 rounded-xl bg-oled border border-borderSubtle text-lg font-black text-zinc-300 active:scale-95">−</button>
+                <input type="number" min="1" max="90" value="${dayNum}" onchange="setCurrentDay(this.value)"
+                  class="flex-1 h-11 rounded-xl bg-oled border border-borderSubtle text-center text-sm font-black text-neonPink focus:border-neonPink focus:outline-none" />
+                <button onclick="changeCurrentDay(1)" class="w-12 h-11 rounded-xl bg-oled border border-borderSubtle text-lg font-black text-zinc-300 active:scale-95">+</button>
+              </div>
+              <p class="text-[10px] text-zinc-500">Por defecto arranca en Día 8/90. La Fase (1, 2 o 3) se actualiza automáticamente.</p>
+            </div>
+
+            <div class="flex items-center justify-between py-2 border-t border-borderSubtle/70">
+              <div>
+                <div class="text-xs font-bold text-white">Sonido del Timer</div>
+                <div class="text-[10px] text-zinc-500">Alerta sonora Web Audio al terminar</div>
+              </div>
+              <button onclick="updateConfig('soundEnabled', ${!state.config.soundEnabled})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border ${state.config.soundEnabled ? 'bg-neonPink/15 border-neonPink text-neonPink' : 'bg-oled border-borderSubtle text-zinc-500'}">
+                ${state.config.soundEnabled ? 'ACTIVO' : 'OFF'}
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between py-2 border-t border-borderSubtle/70">
+              <div>
+                <div class="text-xs font-bold text-white">Vibración Táctil</div>
+                <div class="text-[10px] text-zinc-500">Vibrar en celular al llegar a 00:00</div>
+              </div>
+              <button onclick="updateConfig('vibrationEnabled', ${!state.config.vibrationEnabled})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border ${state.config.vibrationEnabled ? 'bg-neonPink/15 border-neonPink text-neonPink' : 'bg-oled border-borderSubtle text-zinc-500'}">
+                ${state.config.vibrationEnabled ? 'ACTIVO' : 'OFF'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Backup JSON -->
+          <div class="bg-card border border-borderSubtle rounded-3xl p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-black text-white uppercase tracking-wider">Backup JSON</h3>
+              <p class="text-[11px] text-zinc-400 mt-0.5">Exportá tus registros para guardar copia o sincronizar entre PC y celular.</p>
+            </div>
+
+            <button onclick="exportBackupJSON()" class="w-full py-3.5 rounded-xl bg-cyberCyan/15 border border-cyberCyan/50 text-cyberCyan text-xs font-extrabold active:scale-95 transition">
+              ⬇ EXPORTAR BACKUP (.JSON)
+            </button>
+
+            <label class="w-full py-3.5 rounded-xl bg-oled border border-borderSubtle text-zinc-200 text-xs font-extrabold flex items-center justify-center cursor-pointer active:scale-95 transition">
+              <span>⬆ IMPORTAR BACKUP (.JSON)</span>
+              <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Reset -->
+          <div class="bg-card border border-red-500/30 rounded-3xl p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold text-red-400 uppercase tracking-wider">Zona Segura de Reinicio</h3>
+            <button onclick="confirmResetAll()" class="w-full py-3 rounded-xl bg-red-500/10 border border-red-500/40 text-red-400 text-xs font-extrabold active:scale-95 transition">
+              REINICIAR TODOS LOS DATOS
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('main-content').innerHTML = html;
+    }
+
+    function changeCurrentDay(delta) {
+      setCurrentDay(getCurrentDayNumber() + delta);
+    }
+
+    function setCurrentDay(val) {
+      const num = Math.max(1, Math.min(90, parseInt(val, 10) || 8));
+      state.config.currentDay = num;
+      saveState();
+      updateHeaderUI();
+      renderConfigTab();
+      showToast(`Día actualizado a ${num}/90`);
+    }
+
+    function updateConfig(key, value) {
+      state.config[key] = value;
+      saveState();
+      updateHeaderUI();
+      renderConfigTab();
+      showToast('Configuración guardada');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `neonfit-v2-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup descargado');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object' || !parsed.config) {
+            showToast('Archivo JSON inválido');
+            return;
+          }
+          state = { ...getDefaultState(), ...parsed };
+          saveState();
+          updateHeaderUI();
+          renderConfigTab();
+          showToast('✅ Backup importado');
+        } catch (err) {
+          showToast('Error al leer el JSON');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAll() {
+      openConfirmModal(
+        '¿Reiniciar toda la app?',
+        'Se borrarán sesiones, notas, pesajes y el calendario de 90 días. Exportá un backup antes si querés conservarlos.',
+        () => {
+          state = getDefaultState();
+          saveState();
+          updateHeaderUI();
+          renderConfigTab();
+          showToast('Datos reiniciados');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 12. CUSTOM CONFIRM MODAL & TOAST
+    // =========================================================================
+    let confirmCallback = null;
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('cm-title').textContent = title;
+      document.getElementById('cm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('cm-confirm-btn').onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 13. INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHeaderUI();
+      switchTab('today');
+    });
+  </script>
+</body>
+</html>
